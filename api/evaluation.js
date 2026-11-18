@@ -13,8 +13,10 @@
  *   AIRTABLE_BASE_ID  appBs7YAeV2Ed3HxK   (base "WONDER Academy - Évaluations")
  *
  * Routes :
- *   GET  /api/evaluation   -> { ok: true }   simple test de déploiement, ne lit aucune donnée
- *   POST /api/evaluation   -> { ok: true, id }
+ *   GET   /api/evaluation   -> { ok: true }   test de déploiement, ne lit aucune donnée
+ *   POST  /api/evaluation   -> { ok: true, id }
+ *   PATCH /api/evaluation   -> { ok: true }   consentement de publication, recueilli
+ *                                             sur l'écran final une fois la réponse enregistrée
  */
 
 const BASE_ID = process.env.AIRTABLE_BASE_ID || 'appBs7YAeV2Ed3HxK';
@@ -38,6 +40,17 @@ const ECHELLES = [
 ];
 
 const BESOIN_OK = ['Oui', 'Non'];
+
+// Les quatre niveaux de consentement, repris mot pour mot des choix du champ Airtable.
+// Toute autre valeur est refusée : on n'enregistre jamais un consentement approximatif.
+const AUTORISATIONS = [
+  'Non',
+  'Oui, sans mon nom',
+  'Oui, avec mon nom',
+  'Oui, avec mon nom et mon entreprise'
+];
+
+const F_APPRECIE = "Ce que j'ai le plus apprécié";
 
 function airtable(chemin, options = {}) {
   return fetch(`${API}/${BASE_ID}/${chemin}`, {
@@ -119,16 +132,13 @@ module.exports = async function handler(req, res) {
         }
       }
 
-      // Champs libres
-      const libres = {
-        'Le moment fort de la journée':      body.moment,
-        'Ce que je change dès demain':       body.demain,
-        "Ce qu'on aurait pu faire autrement": body.autrement
-      };
-      for (const [nom, v] of Object.entries(libres)) {
-        const t = texte(v);
-        if (t) fields[nom] = t;
-      }
+      // Les deux champs libres. Le premier est posé tôt dans le parcours et peut devenir
+      // public ; le second est le canal critique et reste toujours interne.
+      const apprecie = texte(body.apprecie);
+      if (apprecie) fields[F_APPRECIE] = apprecie;
+
+      const ameliore = texte(body.ameliore);
+      if (ameliore) fields['Ce qui pourrait être amélioré'] = ameliore;
 
       const r = await airtable(encodeURIComponent(T_EVAL), {
         method: 'POST',
@@ -144,6 +154,50 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  res.setHeader('Allow', 'GET, POST');
+  /* ---------------- Consentement de publication ----------------
+     Appelé depuis l'écran final, une fois la réponse déjà enregistrée. Le participant
+     a vu à ce moment le texte exact qui serait publié : c'est ce qui rend le
+     consentement éclairé au sens du RGPD.
+     Trois champs modifiables et trois seulement. Un identifiant d'enregistrement
+     n'est pas un secret, donc cette route ne doit jamais pouvoir toucher aux notes,
+     aux échelles ou au champ critique. */
+  if (req.method === 'PATCH') {
+    try {
+      const body = await lireCorps(req);
+
+      const id = texte(body.id, 20);
+      if (!/^rec[A-Za-z0-9]{14}$/.test(id)) {
+        return res.status(400).json({ error: 'Identifiant invalide' });
+      }
+      if (!AUTORISATIONS.includes(body.autorisation)) {
+        return res.status(400).json({ error: 'Autorisation invalide' });
+      }
+
+      const fields = { 'Autorisation de publication': body.autorisation };
+
+      // Texte éventuellement retouché par le participant avant de consentir.
+      // C'est la version qu'il a validée qui doit être conservée.
+      const apprecie = texte(body.apprecie);
+      if (apprecie) fields[F_APPRECIE] = apprecie;
+
+      // Nom saisi à ce moment, quand le participant choisit d'être cité
+      // alors qu'il était resté anonyme au début du parcours.
+      const participant = texte(body.participant, 100);
+      if (participant) fields['Participant'] = participant;
+
+      const r = await airtable(encodeURIComponent(T_EVAL), {
+        method: 'PATCH',
+        body: JSON.stringify({ records: [{ id, fields }], typecast: true })
+      });
+      if (!r.ok) throw new Error(await r.text());
+
+      return res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error('[evaluation] PATCH', err);
+      return res.status(500).json({ error: 'Enregistrement du consentement impossible' });
+    }
+  }
+
+  res.setHeader('Allow', 'GET, POST, PATCH');
   return res.status(405).json({ error: 'Méthode non autorisée' });
 };

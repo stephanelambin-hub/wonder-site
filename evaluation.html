@@ -34,10 +34,9 @@ h2{font-size:19px;font-weight:500;letter-spacing:-.2px;margin-bottom:5px;line-he
 
 label.q{display:block;font-size:14.5px;font-weight:400;margin-bottom:11px;line-height:1.45}
 .opt{font-size:11px;color:#a9adbd;font-weight:300;margin-left:4px}
-input[type=text],select,textarea{width:100%;font-family:inherit;font-size:15px;color:#00133D;background:#f9f7fb;border:1.5px solid #ece8f2;border-radius:10px;padding:13px 14px;transition:border-color .2s,background .2s}
-input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:#7000FF;background:#fff}
+input[type=text],textarea{width:100%;font-family:inherit;font-size:15px;color:#00133D;background:#f9f7fb;border:1.5px solid #ece8f2;border-radius:10px;padding:13px 14px;transition:border-color .2s,background .2s}
+input[type=text]:focus,textarea:focus{outline:none;border-color:#7000FF;background:#fff}
 textarea{resize:none;min-height:62px;line-height:1.6;overflow:hidden}
-select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237000FF' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;padding-right:36px}
 .field{margin-bottom:19px}
 .field:last-child{margin-bottom:0}
 
@@ -78,16 +77,32 @@ select{appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3
 .mark{width:62px;height:62px;border-radius:50%;background:#7000FF;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
 #merci h2{font-size:24px;margin-bottom:10px}
 #merci p{color:#7c8093;font-weight:300;font-size:14.5px;max-width:390px;margin:0 auto 8px;line-height:1.75}
-.avis{margin-top:28px;padding-top:26px;border-top:1px solid #f0ecf6}
+
+/* reprise du texte et consentement de publication */
+.retour{margin-top:30px;padding-top:26px;border-top:1px solid #f0ecf6;text-align:left}
+.retour .tag{margin-bottom:11px}
+#merci .aide{font-size:12px;color:#a9adbd;font-weight:300;margin:9px 0 24px;max-width:none}
+#merci .pourquoi{margin:-6px 0 14px}
+#merci .ok{font-size:12.5px;color:#7000FF;font-weight:400;margin:14px 0 0;max-width:none}
+.choix{display:grid;gap:7px}
+.choix button{min-height:50px;border:1.5px solid #ece8f2;background:#fff;border-radius:10px;font-family:inherit;font-size:13.5px;color:#00133D;cursor:pointer;padding:11px 14px;text-align:left;line-height:1.35;transition:all .15s ease}
+.choix button:active{transform:scale(.98)}
+.choix button.on{background:#7000FF;border-color:#7000FF;color:#fff;font-weight:500}
+#nomWrap{margin-top:16px;margin-bottom:0}
+
+.avis{margin-top:30px;padding-top:26px;border-top:1px solid #f0ecf6}
 .avis .tag{margin-bottom:8px}
 .avis h3{font-size:16.5px;font-weight:500;margin-bottom:7px;line-height:1.35}
 .avis p{font-size:13.5px;margin-bottom:18px}
-.g-btn{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;background:#00133D;color:#fff;border-radius:10px;text-decoration:none;font-size:14.5px;font-weight:500;transition:opacity .2s}
+/* Logo Google officiel, repris tel quel pour que la proposition soit sans ambiguïté :
+   fond blanc obligatoire, le G multicolore n'est pas lisible sur le navy WONDER. */
+.g-rond{width:52px;height:52px;border-radius:50%;background:#fff;border:1.5px solid #ece8f2;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.g-rond svg{width:25px;height:25px}
+.g-pastille{width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.g-pastille svg{width:17px;height:17px}
+.g-btn{display:flex;align-items:center;justify-content:center;gap:11px;min-height:54px;background:#00133D;color:#fff;border-radius:10px;text-decoration:none;font-size:14.5px;font-weight:500;line-height:1.35;transition:opacity .2s;padding:11px 16px;text-align:left}
 .g-btn:active{opacity:.85}
-.g-btn svg{width:19px;height:19px;flex:0 0 auto}
-.mailto{display:inline-block;margin-top:16px;font-size:12.5px;color:#a9adbd;font-weight:300;text-decoration:none;line-height:1.6}
-.mailto b{color:#7000FF;font-weight:500}
-#merci .sign{margin-top:30px;font-size:11px;letter-spacing:3px;color:#c9c4d4;font-weight:500}
+#merci .sign{margin-top:32px;font-size:11px;letter-spacing:3px;color:#c9c4d4;font-weight:500}
 
 footer{text-align:center;padding:0 20px 26px;font-size:11px;color:#a9adbd;font-weight:300;line-height:1.8}
 footer a{color:#a9adbd}
@@ -143,6 +158,13 @@ footer a{color:#a9adbd}
       <h2>Celui ou celle qui vous a accompagné</h2>
       <p class="lead">Soyez francs. C'est ce qui nous fait progresser.</p>
       <div id="bloc2"></div>
+
+      <div class="sep"></div>
+
+      <div class="field">
+        <label class="q" for="apprecie">Qu'est-ce que vous avez le plus apprécié dans cette journée ?</label>
+        <textarea id="apprecie" placeholder="Une phrase suffit, comme si vous en parliez à un collègue."></textarea>
+      </div>
     </div>
   </section>
 
@@ -161,7 +183,7 @@ footer a{color:#a9adbd}
     <div class="card">
       <p class="tag">L'organisation et le global</p>
       <h2>Pour finir</h2>
-      <p class="lead">Deux dernières questions, puis la parole est à vous.</p>
+      <p class="lead">Trois dernières questions et c'est terminé.</p>
       <div id="bloc4"></div>
 
       <div class="sep"></div>
@@ -183,24 +205,12 @@ footer a{color:#a9adbd}
         <label class="q" for="precision">Précisez, pour qu'on puisse y remédier</label>
         <textarea id="precision"></textarea>
       </div>
-    </div>
 
-    <div class="card">
-      <p class="tag">À vous la parole</p>
-      <h2>Ce que les cases ne disent pas</h2>
-      <p class="lead">Facultatif, et pourtant c'est souvent le plus précieux pour nous.</p>
+      <div class="sep"></div>
 
       <div class="field">
-        <label class="q" for="moment">Le moment fort de la journée</label>
-        <textarea id="moment" placeholder="Un exercice, un échange, un déclic…"></textarea>
-      </div>
-      <div class="field">
-        <label class="q" for="demain">Ce que je change dès demain</label>
-        <textarea id="demain" placeholder="Une action concrète, même petite"></textarea>
-      </div>
-      <div class="field">
-        <label class="q" for="autrement">Ce qu'on aurait pu faire autrement</label>
-        <textarea id="autrement"></textarea>
+        <label class="q" for="ameliore">Qu'est-ce qui pourrait être amélioré ?</label>
+        <textarea id="ameliore" placeholder="On préfère le savoir. Ça ne reste qu'entre nous."></textarea>
       </div>
     </div>
   </section>
@@ -214,14 +224,54 @@ footer a{color:#a9adbd}
       <h2>Merci beaucoup.</h2>
       <p id="merciTexte" style="display:none">C'est avec ces retours qu'on continue à progresser.</p>
 
+      <!-- Reprise du texte du participant, puis consentement.
+           Le texte est affiché avant la question : c'est ce qui rend le consentement éclairé. -->
+      <div class="retour" id="retour" style="display:none">
+        <p class="tag">Votre retour</p>
+        <textarea id="monTexte"></textarea>
+        <p class="aide">Vous pouvez le compléter ou le corriger.</p>
+
+        <label class="q" for="autorisation">Nous autorisez-vous à le publier ?</label>
+        <p class="aide pourquoi">Sur notre site, nos supports et nos réseaux. Rien d'autre de ce que vous avez répondu ne sera publié.</p>
+        <div class="choix" id="autorisation">
+          <button type="button" data-v="Oui, sans mon nom">Oui, sans mon nom</button>
+          <button type="button" data-v="Oui, avec mon nom">Oui, avec mon nom</button>
+          <button type="button" data-v="Oui, avec mon nom et mon entreprise">Oui, avec mon nom et mon entreprise</button>
+          <button type="button" data-v="Non">Non, je préfère que ça reste entre nous</button>
+        </div>
+
+        <div class="field" id="nomWrap" style="display:none">
+          <label class="q" for="nomFinal">Votre prénom et votre nom</label>
+          <input type="text" id="nomFinal" autocomplete="name">
+        </div>
+
+        <p class="ok" id="okConsentement" style="display:none">C'est noté. Vous pouvez revenir sur ce choix à tout moment en nous écrivant.</p>
+      </div>
+
       <div class="avis" id="avis" style="display:none">
+        <div class="g-rond">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/>
+            <path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/>
+            <path fill="#FBBC05" d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"/>
+            <path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/>
+          </svg>
+        </div>
         <p class="tag">Une dernière chose</p>
         <h3>Ça nous aide plus que vous ne croyez</h3>
-        <p>C'est votre avis Google qui nous fait connaître, vous n'avez qu'à mettre vos étoiles...</p>
+        <p id="avisTexte">C'est votre avis Google qui nous fait connaître, vous n'avez qu'à mettre vos étoiles...</p>
         <a class="g-btn" id="gLink" href="#" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24"><path fill="#fff" d="M12 1.8l3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z"/></svg>
-          Laisser un avis Google
+          <span class="g-pastille">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/>
+              <path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/>
+              <path fill="#FBBC05" d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"/>
+              <path fill="#EA4335" d="M24 10.75c3.23 0 6.13 1.11 8.41 3.29l6.31-6.31C34.91 4.18 29.93 2 24 2 15.4 2 7.96 6.93 4.34 14.12l7.35 5.7c1.73-5.2 6.58-9.07 12.31-9.07z"/>
+            </svg>
+          </span>
+          <span id="gLibelle">Laisser un avis Google</span>
         </a>
+        <p class="ok" id="okCopie" style="display:none">Votre texte est copié. Collez-le dans Google.</p>
       </div>
 
       <p class="sign">WONDER</p>
@@ -236,7 +286,7 @@ footer a{color:#a9adbd}
 
 <footer>
   Données collectées par WONDER pour améliorer ses formations et répondre aux exigences Qualiopi.<br>
-  Conservation 3 ans. Droit d'accès et de suppression : <a href="mailto:contact@wonderxperience.com">contact@wonderxperience.com</a>
+  Conservation 3 ans. Accès, suppression et retrait du consentement de publication : <a href="mailto:contact@wonderxperience.com">contact@wonderxperience.com</a>
 </footer>
 
 <script>
@@ -245,7 +295,6 @@ footer a{color:#a9adbd}
 
 /* =========================================================================
    À RENSEIGNER : lien d'avis Google en un clic.
-   Comment l'obtenir en 30 secondes :
    Google Business Profile > Demander des avis > copier le lien (https://g.page/r/.../review)
    Laisser vide masque proprement tout le bloc avis sur l'écran de remerciement.
    ========================================================================= */
@@ -254,9 +303,14 @@ var LIEN_AVIS_GOOGLE = 'https://g.page/r/CWRK_22lTMADEBM/review';
 var API = '/api/evaluation';
 var TOTAL = 4;
 var step = 1;
-var reponses = { echelles:{}, nps:null, besoin:null };
+var reponses = { echelles:{}, nps:null, besoin:null, autorisation:null };
+var idReponse = null;   // identifiant Airtable renvoyé par l'envoi, nécessaire au consentement
 
 var LABELS = ['Pas du tout','Plutôt non','Plutôt oui','Tout à fait'];
+
+/* Les options nominatives : elles exigent un nom, qui peut manquer
+   si le participant a traversé l'étape 1 en restant anonyme. */
+var NOMINATIVES = ['Oui, avec mon nom', 'Oui, avec mon nom et mon entreprise'];
 
 var BLOCS = {
   bloc2: [
@@ -295,10 +349,6 @@ Object.keys(BLOCS).forEach(function(bloc){
 /* NPS */
 (function(){ var h=''; for (var i=0;i<=10;i++) h += '<button type="button" data-v="'+i+'">'+i+'</button>'; el('nps').innerHTML = h; })();
 
-/* lien Google : sans lien renseigné, le bloc avis disparaît et une phrase courte prend sa place */
-if (LIEN_AVIS_GOOGLE) { el('gLink').href = LIEN_AVIS_GOOGLE; el('avis').style.display = 'block'; }
-else { el('merciTexte').style.display = 'block'; }
-
 /* textareas qui grandissent */
 document.addEventListener('input', function(e){
   if (e.target.tagName === 'TEXTAREA') {
@@ -334,6 +384,15 @@ document.addEventListener('click', function(e){
     p.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
     el('precisionWrap').style.display = b.dataset.v === 'Oui' ? 'block' : 'none';
     hideErr();
+    return;
+  }
+  if (p.id === 'autorisation') {
+    reponses.autorisation = b.dataset.v;
+    p.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    // Le nom n'est demandé que s'il manque et que le participant choisit d'être cité.
+    var besoinDuNom = NOMINATIVES.indexOf(b.dataset.v) !== -1 && !val('participant');
+    el('nomWrap').style.display = besoinDuNom ? 'block' : 'none';
+    enregistrerConsentement();
     return;
   }
 });
@@ -402,21 +461,14 @@ function envoyer(){
       nps:          reponses.nps,
       besoin:       reponses.besoin,
       precision:    val('precision'),
-      moment:       val('moment'),
-      demain:       val('demain'),
-      autrement:    val('autrement')
+      apprecie:     val('apprecie'),
+      ameliore:     val('ameliore')
     })
   })
   .then(function(r){ if (!r.ok) throw 0; return r.json(); })
-  .then(function(){
-    step = 5;
-    el('nav').style.display = 'none';
-    el('htitle').textContent = 'C\'est envoyé';
-    el('hsub').textContent = 'Merci pour le temps que vous nous avez accordé.';
-    el('prog').style.width = '100%';
-    el('stepnum').textContent = 'Terminé';
-    document.querySelectorAll('.step').forEach(function(s){ s.classList.toggle('on', +s.dataset.step === 5); });
-    window.scrollTo({top:0,behavior:'smooth'});
+  .then(function(j){
+    idReponse = (j && j.id) || null;
+    terminer();
   })
   .catch(function(){
     btn.disabled = false;
@@ -424,6 +476,87 @@ function envoyer(){
     showErr('L\'envoi n\'a pas abouti. Vérifiez votre connexion et réessayez.');
   });
 }
+
+function terminer(){
+  step = 5;
+  el('nav').style.display = 'none';
+  el('htitle').textContent = 'C\'est envoyé';
+  el('hsub').textContent = 'Merci pour le temps que vous nous avez accordé.';
+  el('prog').style.width = '100%';
+  el('stepnum').textContent = 'Terminé';
+
+  var texte = val('apprecie');
+
+  /* Le bloc de reprise n'a de sens que si le participant a écrit quelque chose,
+     et le consentement ne peut être demandé que si la réponse a bien un identifiant. */
+  if (texte && idReponse) {
+    el('monTexte').value = texte;
+    el('retour').style.display = 'block';
+  }
+
+  /* L'invitation à l'avis s'affiche pour tout le monde, quelles que soient les notes.
+     Ne jamais la conditionner à une bonne note : Google l'interdit explicitement. */
+  if (LIEN_AVIS_GOOGLE) {
+    el('gLink').href = LIEN_AVIS_GOOGLE;
+    el('avis').style.display = 'block';
+    if (texte) {
+      el('avisTexte').textContent = 'Ce même texte peut devenir votre avis Google. Vous n\'aurez qu\'à le coller et mettre vos étoiles.';
+      el('gLibelle').textContent = 'Copier mon texte et ouvrir Google';
+    }
+  } else {
+    el('merciTexte').style.display = 'block';
+  }
+
+  document.querySelectorAll('.step').forEach(function(s){ s.classList.toggle('on', +s.dataset.step === 5); });
+  window.scrollTo({top:0,behavior:'smooth'});
+  // Le textarea est rempli par programme : il faut forcer sa hauteur une fois visible.
+  var z = el('monTexte');
+  z.style.height = 'auto';
+  z.style.height = z.scrollHeight + 'px';
+}
+
+/* Consentement : enregistré dès le clic, puis mis à jour si le participant
+   retouche son texte ou saisit son nom après coup. */
+function enregistrerConsentement(){
+  if (!idReponse || !reponses.autorisation) return;
+
+  fetch(API, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id:           idReponse,
+      autorisation: reponses.autorisation,
+      apprecie:     val('monTexte'),
+      participant:  val('nomFinal')
+    })
+  })
+  .then(function(r){ if (r.ok) el('okConsentement').style.display = 'block'; })
+  .catch(function(){ /* sans réseau, le choix est perdu mais rien n'est publié : c'est le bon défaut */ });
+}
+
+el('monTexte').addEventListener('blur', enregistrerConsentement);
+el('nomFinal').addEventListener('blur', enregistrerConsentement);
+
+/* Google n'accepte pas de texte pré-rempli par paramètre d'URL.
+   On copie donc le texte dans le presse-papiers au moment même du clic,
+   puis le lien s'ouvre normalement et le participant n'a plus qu'à coller. */
+el('gLink').addEventListener('click', function(){
+  var t = val('monTexte');
+  if (!t) return;
+  var copie = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t);
+      copie = true;
+    } else {
+      var z = el('monTexte');
+      z.select();
+      z.setSelectionRange(0, 99999);
+      copie = document.execCommand('copy');
+    }
+  } catch (err) { copie = false; }
+  if (copie) el('okCopie').style.display = 'block';
+});
 
 afficher();
 })();
