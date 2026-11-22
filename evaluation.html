@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{font-family:'Poppins',system-ui,-apple-system,sans-serif;scroll-behavior:smooth}
+html{font-family:'Poppins',system-ui,-apple-system,sans-serif}
 body{background:#f9f7fb;color:#00133D;min-height:100vh;font-size:15px;line-height:1.6}
 
 header{background:linear-gradient(135deg,#00133D 0%,#0a1a4a 60%,#0d1f55 100%);color:#fff;padding:24px 22px 20px;position:sticky;top:0;z-index:50}
@@ -23,7 +23,7 @@ header{background:linear-gradient(135deg,#00133D 0%,#0a1a4a 60%,#0d1f55 100%);co
 .bar span{display:block;height:100%;width:25%;background:#7000FF;border-radius:3px;transition:width .45s cubic-bezier(.4,0,.2,1)}
 .steps{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.48);margin-top:8px}
 
-main{max-width:620px;margin:0 auto;padding:22px 18px 130px}
+main{max-width:620px;margin:0 auto;padding:22px 18px 152px}
 .step{display:none;animation:in .32s ease both}
 .step.on{display:block}
 @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -63,7 +63,7 @@ textarea{resize:none;min-height:62px;line-height:1.6;overflow:hidden}
 
 .sep{height:1px;background:#f0ecf6;margin:24px 0 22px}
 
-.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #ece8f2;padding:13px 18px calc(13px + env(safe-area-inset-bottom));display:flex;gap:9px;max-width:620px;margin:0 auto;z-index:60}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #ece8f2;padding:13px 18px calc(18px + env(safe-area-inset-bottom));display:flex;gap:9px;max-width:620px;margin:0 auto;z-index:60}
 .btn{flex:1;height:50px;border-radius:10px;border:none;font-family:inherit;font-size:14.5px;font-weight:500;cursor:pointer;transition:opacity .2s,transform .1s;display:flex;align-items:center;justify-content:center}
 .btn:active{transform:scale(.985)}
 .btn-p{background:#7000FF;color:#fff}
@@ -110,7 +110,7 @@ footer a{color:#a9adbd}
 @media(min-width:560px){
   header{padding:32px 32px 24px}
   .h-title{font-size:22px}
-  main{padding:28px 22px 140px}
+  main{padding:28px 22px 162px}
   .card{padding:28px 26px}
   .quatre button{font-size:12.5px;min-height:56px}
 }
@@ -162,8 +162,8 @@ footer a{color:#a9adbd}
       <div class="sep"></div>
 
       <div class="field">
-        <label class="q" for="apprecie">Qu'est-ce que vous avez le plus apprécié dans cette journée ?</label>
-        <textarea id="apprecie" placeholder="Une phrase suffit, comme si vous en parliez à un collègue."></textarea>
+        <label class="q" for="conseil">Si vous deviez conseiller cette formation à quelqu'un, que lui diriez-vous ?</label>
+        <textarea id="conseil" placeholder="Une ou deux phrases suffisent."></textarea>
       </div>
     </div>
   </section>
@@ -197,8 +197,8 @@ footer a{color:#a9adbd}
       <div class="field">
         <label class="q">Avez-vous rencontré une difficulté liée à un besoin spécifique pendant la journée ?</label>
         <div class="duo" id="besoin">
-          <button type="button" data-v="Non">Non</button>
           <button type="button" data-v="Oui">Oui</button>
+          <button type="button" data-v="Non">Non</button>
         </div>
       </div>
       <div class="field" id="precisionWrap" style="display:none">
@@ -367,7 +367,6 @@ document.addEventListener('click', function(e){
     reponses.echelles[fs.dataset.key] = +b.dataset.v;
     fs.querySelectorAll('.quatre button').forEach(function(x){ x.classList.toggle('on', x === b); });
     hideErr();
-    suivante(fs);
     return;
   }
   var p = b.parentNode;
@@ -397,23 +396,13 @@ document.addEventListener('click', function(e){
   }
 });
 
-/* fait glisser vers la question suivante non répondue du même écran */
-function suivante(depuis){
-  var toutes = Array.prototype.slice.call(depuis.parentNode.querySelectorAll('.rate'));
-  var i = toutes.indexOf(depuis);
-  var cible = null;
-  for (var k = i + 1; k < toutes.length; k++) {
-    if (!reponses.echelles[toutes[k].dataset.key]) { cible = toutes[k]; break; }
-  }
-  if (!cible) return;
-  setTimeout(function(){
-    var y = cible.getBoundingClientRect().top + window.scrollY - 152;
-    window.scrollTo({ top: y, behavior: 'smooth' });
-  }, 170);
-}
+/* Pas de défilement automatique entre les questions : le participant fait défiler
+   lui-même. Un défilement programmé pendant que la main est encore sur l'écran
+   déplace la cible sous le doigt, et sur mobile le navigateur avale le tap suivant
+   tant que l'animation dure, ce qui donne l'impression que le bouton ne répond pas. */
 
 /* navigation */
-function showErr(m){ var e = el('err'); e.textContent = m; e.classList.add('on'); window.scrollTo({top:0,behavior:'smooth'}); }
+function showErr(m){ var e = el('err'); e.textContent = m; e.classList.add('on'); window.scrollTo(0, 0); }
 function hideErr(){ el('err').classList.remove('on'); }
 
 /* Aucune question n'est bloquante. Seule l'entreprise est demandée : c'est elle qui,
@@ -432,7 +421,7 @@ function afficher(){
   el('back').style.display = (step > 1 && step <= TOTAL) ? 'flex' : 'none';
   el('next').textContent = step === TOTAL ? 'Envoyer' : 'Continuer';
   el('stepnum').textContent = 'Étape ' + step + ' sur ' + TOTAL;
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo(0, 0);
 }
 
 el('back').addEventListener('click', function(){ if (step>1){ step--; hideErr(); afficher(); } });
@@ -461,7 +450,7 @@ function envoyer(){
       nps:          reponses.nps,
       besoin:       reponses.besoin,
       precision:    val('precision'),
-      apprecie:     val('apprecie'),
+      conseil:      val('conseil'),
       ameliore:     val('ameliore')
     })
   })
@@ -485,7 +474,7 @@ function terminer(){
   el('prog').style.width = '100%';
   el('stepnum').textContent = 'Terminé';
 
-  var texte = val('apprecie');
+  var texte = val('conseil');
 
   /* Le bloc de reprise n'a de sens que si le participant a écrit quelque chose,
      et le consentement ne peut être demandé que si la réponse a bien un identifiant. */
@@ -508,7 +497,7 @@ function terminer(){
   }
 
   document.querySelectorAll('.step').forEach(function(s){ s.classList.toggle('on', +s.dataset.step === 5); });
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo(0, 0);
   // Le textarea est rempli par programme : il faut forcer sa hauteur une fois visible.
   var z = el('monTexte');
   z.style.height = 'auto';
@@ -526,7 +515,7 @@ function enregistrerConsentement(){
     body: JSON.stringify({
       id:           idReponse,
       autorisation: reponses.autorisation,
-      apprecie:     val('monTexte'),
+      conseil:      val('monTexte'),
       participant:  val('nomFinal')
     })
   })

@@ -50,7 +50,7 @@ const AUTORISATIONS = [
   'Oui, avec mon nom et mon entreprise'
 ];
 
-const F_APPRECIE = "Ce que j'ai le plus apprécié";
+const F_CONSEIL = 'Conseil à un futur participant';
 
 function airtable(chemin, options = {}) {
   return fetch(`${API}/${BASE_ID}/${chemin}`, {
@@ -134,8 +134,8 @@ module.exports = async function handler(req, res) {
 
       // Les deux champs libres. Le premier est posé tôt dans le parcours et peut devenir
       // public ; le second est le canal critique et reste toujours interne.
-      const apprecie = texte(body.apprecie);
-      if (apprecie) fields[F_APPRECIE] = apprecie;
+      const conseil = texte(body.conseil);
+      if (conseil) fields[F_CONSEIL] = conseil;
 
       const ameliore = texte(body.ameliore);
       if (ameliore) fields['Ce qui pourrait être amélioré'] = ameliore;
@@ -177,8 +177,8 @@ module.exports = async function handler(req, res) {
 
       // Texte éventuellement retouché par le participant avant de consentir.
       // C'est la version qu'il a validée qui doit être conservée.
-      const apprecie = texte(body.apprecie);
-      if (apprecie) fields[F_APPRECIE] = apprecie;
+      const conseil = texte(body.conseil);
+      if (conseil) fields[F_CONSEIL] = conseil;
 
       // Nom saisi à ce moment, quand le participant choisit d'être cité
       // alors qu'il était resté anonyme au début du parcours.
