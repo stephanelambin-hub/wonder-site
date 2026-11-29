@@ -84,11 +84,15 @@ textarea{resize:none;min-height:62px;line-height:1.6;overflow:hidden}
 #merci .aide{font-size:12px;color:#a9adbd;font-weight:300;margin:9px 0 24px;max-width:none}
 #merci .pourquoi{margin:-6px 0 14px}
 #merci .ok{font-size:12.5px;color:#7000FF;font-weight:400;margin:14px 0 0;max-width:none}
-.choix{display:grid;gap:7px}
-.choix button{min-height:50px;border:1.5px solid #ece8f2;background:#fff;border-radius:10px;font-family:inherit;font-size:13.5px;color:#00133D;cursor:pointer;padding:11px 14px;text-align:left;line-height:1.35;transition:all .15s ease}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.choix button{display:flex;align-items:center;gap:10px;min-height:50px;border:1.5px solid #ece8f2;background:#fff;border-radius:10px;font-family:inherit;font-size:13.5px;color:#00133D;cursor:pointer;padding:10px 12px;text-align:left;line-height:1.3;transition:all .15s ease}
 .choix button:active{transform:scale(.98)}
-.choix button.on{background:#7000FF;border-color:#7000FF;color:#fff;font-weight:500}
-#nomWrap{margin-top:16px;margin-bottom:0}
+.choix .case{flex:0 0 auto;width:19px;height:19px;border:1.5px solid #c9c4d4;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;transition:all .15s ease}
+.choix button.on{border-color:#7000FF;background:#f6f0ff;font-weight:500}
+.choix button.on .case{background:#7000FF;border-color:#7000FF}
+.choix button.on .case::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#nomWrap,#posteWrap{margin-top:16px;margin-bottom:0}
+#merci p.q{color:#00133D;font-weight:400;font-size:14.5px;line-height:1.45;max-width:none;margin:0 0 11px}
 
 .avis{margin-top:30px;padding-top:26px;border-top:1px solid #f0ecf6}
 .avis .tag{margin-bottom:8px}
@@ -231,18 +235,23 @@ footer a{color:#a9adbd}
         <textarea id="monTexte"></textarea>
         <p class="aide">Vous pouvez le compléter ou le corriger.</p>
 
-        <label class="q" for="autorisation">Nous autorisez-vous à le publier ?</label>
-        <p class="aide pourquoi">Sur notre site, nos supports et nos réseaux. Rien d'autre de ce que vous avez répondu ne sera publié.</p>
-        <div class="choix" id="autorisation">
-          <button type="button" data-v="Oui, sans mon nom">Oui, sans mon nom</button>
-          <button type="button" data-v="Oui, avec mon nom">Oui, avec mon nom</button>
-          <button type="button" data-v="Oui, avec mon nom et mon entreprise">Oui, avec mon nom et mon entreprise</button>
-          <button type="button" data-v="Non">Non, je préfère que ça reste entre nous</button>
+        <p class="q" id="autorisationQ">Nous autorisez-vous à utiliser votre avis ?</p>
+        <p class="aide pourquoi">Sur notre site, nos supports et nos réseaux. Cochez ce que nous pouvons indiquer avec. Sans case cochée, il reste entre nous.</p>
+        <div class="choix" id="autorisation" role="group" aria-labelledby="autorisationQ">
+          <button type="button" role="checkbox" aria-checked="false" data-v="Nom"><span class="case"></span>Mon nom</button>
+          <button type="button" role="checkbox" aria-checked="false" data-v="Poste"><span class="case"></span>Mon poste</button>
+          <button type="button" role="checkbox" aria-checked="false" data-v="Entreprise"><span class="case"></span>Mon entreprise</button>
+          <button type="button" role="checkbox" aria-checked="false" data-v="Anonyme"><span class="case"></span>Rester anonyme</button>
         </div>
 
         <div class="field" id="nomWrap" style="display:none">
           <label class="q" for="nomFinal">Votre prénom et votre nom</label>
           <input type="text" id="nomFinal" autocomplete="name">
+        </div>
+
+        <div class="field" id="posteWrap" style="display:none">
+          <label class="q" for="posteFinal">Votre poste</label>
+          <input type="text" id="posteFinal" autocomplete="organization-title">
         </div>
 
         <p class="ok" id="okConsentement" style="display:none">C'est noté. Vous pouvez revenir sur ce choix à tout moment en nous écrivant.</p>
@@ -303,14 +312,15 @@ var LIEN_AVIS_GOOGLE = 'https://g.page/r/CWRK_22lTMADEBM/review';
 var API = '/api/evaluation';
 var TOTAL = 4;
 var step = 1;
-var reponses = { echelles:{}, nps:null, besoin:null, autorisation:null };
+var reponses = { echelles:{}, nps:null, besoin:null };
 var idReponse = null;   // identifiant Airtable renvoyé par l'envoi, nécessaire au consentement
 
 var LABELS = ['Pas du tout','Plutôt non','Plutôt oui','Tout à fait'];
 
-/* Les options nominatives : elles exigent un nom, qui peut manquer
-   si le participant a traversé l'étape 1 en restant anonyme. */
-var NOMINATIVES = ['Oui, avec mon nom', 'Oui, avec mon nom et mon entreprise'];
+/* Les mentions que le participant peut autoriser avec son texte.
+   « Rester anonyme » les exclut toutes. */
+var MENTIONS = ['Nom', 'Poste', 'Entreprise'];
+var consentementEnvoye = false;
 
 var BLOCS = {
   bloc2: [
@@ -386,11 +396,18 @@ document.addEventListener('click', function(e){
     return;
   }
   if (p.id === 'autorisation') {
-    reponses.autorisation = b.dataset.v;
-    p.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b); });
-    // Le nom n'est demandé que s'il manque et que le participant choisit d'être cité.
-    var besoinDuNom = NOMINATIVES.indexOf(b.dataset.v) !== -1 && !val('participant');
-    el('nomWrap').style.display = besoinDuNom ? 'block' : 'none';
+    var coche = !b.classList.contains('on');
+    // « Rester anonyme » décoche les mentions, et cocher une mention décoche « Rester anonyme ».
+    if (coche) {
+      p.querySelectorAll('button').forEach(function(x){
+        if (x !== b && (b.dataset.v === 'Anonyme' || x.dataset.v === 'Anonyme')) x.classList.remove('on');
+      });
+    }
+    b.classList.toggle('on', coche);
+    p.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-checked', x.classList.contains('on') ? 'true' : 'false'); });
+    // Le nom et le poste ne sont demandés que s'ils manquent et que le participant accepte qu'on les cite.
+    el('nomWrap').style.display = estCoche('Nom') && !val('participant') ? 'block' : 'none';
+    el('posteWrap').style.display = estCoche('Poste') && !val('poste') ? 'block' : 'none';
     enregistrerConsentement();
     return;
   }
@@ -506,25 +523,47 @@ function terminer(){
 
 /* Consentement : enregistré dès le clic, puis mis à jour si le participant
    retouche son texte ou saisit son nom après coup. */
+function estCoche(v){
+  var b = document.querySelector('#autorisation [data-v="' + v + '"]');
+  return !!(b && b.classList.contains('on'));
+}
+
+/* Traduit les cases en consentement : anonyme, avec mentions, ou refus.
+   Aucune case cochée vaut refus. */
+function lireConsentement(){
+  if (estCoche('Anonyme')) return { autorisation: 'Oui, anonyme', mentions: [] };
+  var m = MENTIONS.filter(estCoche);
+  if (m.length) return { autorisation: 'Oui, avec mentions', mentions: m };
+  return { autorisation: 'Non', mentions: [] };
+}
+
 function enregistrerConsentement(){
-  if (!idReponse || !reponses.autorisation) return;
+  if (!idReponse) return;
+  var c = lireConsentement();
+  // Tant que rien n'a été coché, il n'y a rien à enregistrer : le champ vide vaut déjà refus.
+  // Une fois un choix envoyé, tout décocher enregistre explicitement un Non.
+  if (c.autorisation === 'Non' && !consentementEnvoye) return;
+  consentementEnvoye = true;
 
   fetch(API, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       id:           idReponse,
-      autorisation: reponses.autorisation,
+      autorisation: c.autorisation,
+      mentions:     c.mentions,
       conseil:      val('monTexte'),
-      participant:  val('nomFinal')
+      participant:  val('nomFinal'),
+      poste:        val('posteFinal')
     })
   })
-  .then(function(r){ if (r.ok) el('okConsentement').style.display = 'block'; })
+  .then(function(r){ if (r.ok) el('okConsentement').style.display = c.autorisation === 'Non' ? 'none' : 'block'; })
   .catch(function(){ /* sans réseau, le choix est perdu mais rien n'est publié : c'est le bon défaut */ });
 }
 
 el('monTexte').addEventListener('blur', enregistrerConsentement);
 el('nomFinal').addEventListener('blur', enregistrerConsentement);
+el('posteFinal').addEventListener('blur', enregistrerConsentement);
 
 /* Google n'accepte pas de texte pré-rempli par paramètre d'URL.
    On copie donc le texte dans le presse-papiers au moment même du clic,

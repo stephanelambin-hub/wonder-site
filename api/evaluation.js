@@ -15,7 +15,7 @@
  * Routes :
  *   GET   /api/evaluation   -> { ok: true }   test de déploiement, ne lit aucune donnée
  *   POST  /api/evaluation   -> { ok: true, id }
- *   PATCH /api/evaluation   -> { ok: true }   consentement de publication, recueilli
+ *   PATCH /api/evaluation   -> { ok: true }   consentement de publication et mentions, recueillis
  *                                             sur l'écran final une fois la réponse enregistrée
  */
 
@@ -41,14 +41,21 @@ const ECHELLES = [
 
 const BESOIN_OK = ['Oui', 'Non'];
 
-// Les quatre niveaux de consentement, repris mot pour mot des choix du champ Airtable.
+// Les niveaux de consentement, repris mot pour mot des choix du champ Airtable.
 // Toute autre valeur est refusée : on n'enregistre jamais un consentement approximatif.
+// Les trois dernières viennent de l'ancien écran et restent acceptées pour une page
+// encore en cache chez un participant.
 const AUTORISATIONS = [
   'Non',
+  'Oui, anonyme',
+  'Oui, avec mentions',
   'Oui, sans mon nom',
   'Oui, avec mon nom',
   'Oui, avec mon nom et mon entreprise'
 ];
+
+// Ce que le participant peut autoriser à citer avec son texte.
+const MENTIONS = ['Nom', 'Poste', 'Entreprise'];
 
 const F_CONSEIL = 'Conseil à un futur participant';
 
@@ -158,7 +165,7 @@ module.exports = async function handler(req, res) {
      Appelé depuis l'écran final, une fois la réponse déjà enregistrée. Le participant
      a vu à ce moment le texte exact qui serait publié : c'est ce qui rend le
      consentement éclairé au sens du RGPD.
-     Trois champs modifiables et trois seulement. Un identifiant d'enregistrement
+     Cinq champs modifiables et cinq seulement (autorisation, mentions, texte, nom, poste). Un identifiant d'enregistrement
      n'est pas un secret, donc cette route ne doit jamais pouvoir toucher aux notes,
      aux échelles ou au champ critique. */
   if (req.method === 'PATCH') {
@@ -175,6 +182,16 @@ module.exports = async function handler(req, res) {
 
       const fields = { 'Autorisation de publication': body.autorisation };
 
+      // Les mentions n'ont de sens qu'avec « Oui, avec mentions ». Dans tous les autres cas
+      // on vide le champ, pour qu'un participant qui décoche efface bien ses cases.
+      const mentions = Array.isArray(body.mentions)
+        ? [...new Set(body.mentions.filter(m => MENTIONS.includes(m)))]
+        : [];
+      if (body.autorisation === 'Oui, avec mentions' && !mentions.length) {
+        return res.status(400).json({ error: 'Mentions manquantes' });
+      }
+      fields['Mentions autorisées'] = body.autorisation === 'Oui, avec mentions' ? mentions : [];
+
       // Texte éventuellement retouché par le participant avant de consentir.
       // C'est la version qu'il a validée qui doit être conservée.
       const conseil = texte(body.conseil);
@@ -184,6 +201,10 @@ module.exports = async function handler(req, res) {
       // alors qu'il était resté anonyme au début du parcours.
       const participant = texte(body.participant, 100);
       if (participant) fields['Participant'] = participant;
+
+      // Même logique pour le poste, quand il accepte qu'on le cite sans l'avoir donné.
+      const poste = texte(body.poste, 120);
+      if (poste) fields['Poste'] = poste;
 
       const r = await airtable(encodeURIComponent(T_EVAL), {
         method: 'PATCH',
